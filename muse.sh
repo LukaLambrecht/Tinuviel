@@ -8,9 +8,9 @@
 # work from the directory of this script, wherever it is called from
 cd "$(dirname "$(readlink -f "$0")")"
 
-# activate virtual environment
-source venv-muse/bin/activate
-
-# start Muse
+# start Muse with the python of the virtual environment
+# (calling it directly, instead of sourcing venv-muse/bin/activate,
+#  keeps working if the Muse directory is moved, since activate
+#  contains the absolute path of the directory it was created in)
 # (any arguments are passed on, e.g. ./muse.sh -m web --host all)
-python muse.py "$@"
+exec venv-muse/bin/python muse.py "$@"
