@@ -45,15 +45,15 @@ Start Tinuviel in the command line interface mode as follows:
 
 On startup, you should see something like this:
 
-<img src="docs/screenshots/cli_start.png" width="500"/>
+<img src="docs/screenshots/cli_start.png" width="1000"/>
 
 Type in some words to search for something to play, for example:
 
-<img src="docs/screenshots/cli_search.png" width="500"/>
+<img src="docs/screenshots/cli_search.png" width="1000"/>
 
 Enter the number of the desired option to start the audio. It looks like this:
 
-<img src="docs/screenshots/cli_playing.png" width="500"/>
+<img src="docs/screenshots/cli_playing.png" width="1000"/>
 
 You can pause, skip to the next or previous song, or do a new search using the commands shown on startup.
 Use `view` to show the queue (which is retrieved from YouTube's radio).
