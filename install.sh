@@ -37,4 +37,14 @@ fi
 "$VENV/bin/python" -m pip install --upgrade pip
 "$VENV/bin/python" -m pip install --upgrade -r requirements.txt
 
+# check that the deno JavaScript runtime (installed into the virtual
+# environment via requirements.txt) works, since yt-dlp needs it for YouTube
+# (calling the binary directly is fine: unlike bin/pip, it is not a script
+#  with the absolute path of the venv in it)
+if ! "$VENV/bin/deno" --version > /dev/null 2>&1; then
+    echo "WARNING: the deno JavaScript runtime does not work;" >&2
+    echo "         YouTube playback may fail or miss formats." >&2
+    echo "         See https://github.com/yt-dlp/yt-dlp/wiki/EJS" >&2
+fi
+
 echo "Done. Run ./muse.sh to start Muse."

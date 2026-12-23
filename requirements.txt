@@ -4,7 +4,10 @@
 # Note: yt-dlp is deliberately not pinned to an exact version,
 #       since old versions quickly stop working with YouTube.
 #       Re-run install.sh from time to time to update it.
+# Note: the "deno" extra installs the deno JavaScript runtime into the virtual
+#       environment (where yt-dlp finds it); YouTube needs it for extraction.
+#       The "default" extra includes yt-dlp-ejs, the scripts deno runs.
 python-mpv>=1.0,<2
-yt-dlp>=2026.10
+yt-dlp[default,deno]>=2026.10
 # optional: QR codes for connecting other devices to the web interface
 segno>=1.6

@@ -3,7 +3,15 @@
 
 import mpv
 import enum
+import os
+import sys
 import threading
+
+
+# wrapper that makes mpv use the yt-dlp of this python (i.e. of the virtual
+# environment) rather than whichever yt-dlp happens to be first on the PATH
+YTDL_WRAPPER = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "yt-dlp-wrapper.sh")
 
 
 class PlayerState(enum.Enum):
@@ -24,8 +32,13 @@ class Player(object):
         """
 
         # define default options and update with provided ones
-        options = dict(video=False, ytdl=True, ytdl_format="bestaudio/best")
+        options = dict(video=False, ytdl=True, ytdl_format="bestaudio/best",
+                       script_opts=f"ytdl_hook-ytdl_path={YTDL_WRAPPER}")
         options.update(mpv_options)
+
+        # tell the wrapper which python to run yt-dlp with
+        # (mpv starts it as a subprocess, so it inherits this environment)
+        os.environ["MUSE_PYTHON"] = sys.executable
 
         # make mpv player instance
         self._mpv = mpv.MPV(**options)
