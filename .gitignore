@@ -3,7 +3,7 @@
 **__pycache__
 
 # ignore venv
-venv-muse
+venv-tinuviel
 
 # ignore all downloads
 **.webm

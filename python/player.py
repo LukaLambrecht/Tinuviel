@@ -42,7 +42,7 @@ class Player(object):
 
         # tell the wrapper which python to run yt-dlp with
         # (mpv starts it as a subprocess, so it inherits this environment)
-        os.environ["MUSE_PYTHON"] = sys.executable
+        os.environ["TINUVIEL_PYTHON"] = sys.executable
 
         # make mpv player instance
         self._mpv = mpv.MPV(**options)

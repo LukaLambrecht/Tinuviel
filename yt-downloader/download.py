@@ -1,11 +1,11 @@
 # Download audio from YouTube to local disk.
 #
-# Standalone tool: it does not use any other part of Muse.
+# Standalone tool: it does not use any other part of Tinuviel.
 # It can download either:
 # - one or more songs given by their url, e.g.:
 #   python download.py -u https://www.youtube.com/watch?v=...
-# - (parts of) a Muse library, i.e. a database json file, e.g.:
-#   python download.py -d ../database/music.json -t cd7 cd8 -o ~/Music/muse
+# - (parts of) a Tinuviel library, i.e. a database json file, e.g.:
+#   python download.py -d ../database/music.json -t cd7 cd8 -o ~/Music/tinuviel
 #   (with tags, only songs that have at least one of the tags are downloaded;
 #    without tags, all songs in the library are downloaded).
 #
@@ -24,7 +24,7 @@ from yt_dlp.utils import sanitize_filename
 
 def clean_tag(tag):
     '''
-    Same tag clean-up as the Muse library does (lowercase, no spaces),
+    Same tag clean-up as the Tinuviel library does (lowercase, no spaces),
     so that tags given on the command line match the ones in the file.
     '''
     return re.sub(r'[\s()&|!]', '', tag).lower()
@@ -32,7 +32,7 @@ def clean_tag(tag):
 
 def read_library(path, tags=None):
     '''
-    Read the songs from a Muse library (database json file).
+    Read the songs from a Tinuviel library (database json file).
     If tags are given, only keep songs that have at least one of them.
     Returns a list of (youtube id, title) tuples, sorted by title.
     '''
@@ -126,7 +126,7 @@ if __name__=='__main__':
     source.add_argument('-u', '--url', nargs='+',
                         help='Url(s) of the YouTube video(s) to download.')
     source.add_argument('-d', '--database',
-                        help='Muse library (database json file) to download songs from.')
+                        help='Tinuviel library (database json file) to download songs from.')
     parser.add_argument('-t', '--tags', nargs='+', default=None,
                         help='With --database: only download songs with at least one of these tags.'
                         +' Default: all songs.')

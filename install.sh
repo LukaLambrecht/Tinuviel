@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Install script for Muse.
+# Install script for Tinuviel.
 # Creates the virtual environment (if needed) and installs/updates all requirements.
 # Safe to re-run, e.g. to update yt-dlp.
 # Usage: ./install.sh [--recreate]
@@ -10,7 +10,7 @@ set -euo pipefail
 
 # work from the directory of this script, wherever it is called from
 cd "$(dirname "$(readlink -f "$0")")"
-VENV=venv-muse
+VENV=venv-tinuviel
 
 # check system dependency that pip cannot install
 if ! ldconfig -p | grep libmpv > /dev/null; then
@@ -47,4 +47,4 @@ if ! "$VENV/bin/deno" --version > /dev/null 2>&1; then
     echo "         See https://github.com/yt-dlp/yt-dlp/wiki/EJS" >&2
 fi
 
-echo "Done. Run ./muse.sh to start Muse."
+echo "Done. Run ./tinuviel.sh to start Tinuviel."

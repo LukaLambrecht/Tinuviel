@@ -1,4 +1,4 @@
-# Command line interface to the Muse audio player
+# Command line interface to the Tinuviel audio player
 
 
 # import external modules
@@ -154,10 +154,10 @@ def print_library(library, path=None, full=False):
     print('--------------------')
 
 
-def musecli_main(library_path=DEFAULT_LIBRARY):
+def tinuvielcli_main(library_path=DEFAULT_LIBRARY):
 
     # print welcome
-    print('--- Welcome to Muse ---')
+    print('--- Welcome to Tinuviel ---')
 
     # initialize player, track list, and controller
     player = Player()

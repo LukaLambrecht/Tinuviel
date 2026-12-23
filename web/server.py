@@ -1,4 +1,4 @@
-# Web server for the Muse audio player
+# Web server for the Tinuviel audio player
 #
 # A small HTTP server that serves a web page
 # and exposes the player through a simple JSON API.
@@ -84,7 +84,7 @@ def track_to_dict(track):
             'origin': getattr(track, 'origin', None)}
 
 
-class MuseWebApp(object):
+class TinuvielWebApp(object):
     '''
     Holds the player, track list and controller,
     and offers the actions the web page can trigger.
@@ -353,14 +353,14 @@ class MuseWebApp(object):
         self.player.close()
 
 
-class MuseRequestHandler(BaseHTTPRequestHandler):
+class TinuvielRequestHandler(BaseHTTPRequestHandler):
     '''
-    Translation layer between raw HTTP requests and the MuseWebApp.
-    Translates HTTP requests into MuseWebApp calls.
+    Translation layer between raw HTTP requests and the TinuvielWebApp.
+    Translates HTTP requests into TinuvielWebApp calls.
     A new instance is created for every request (on its own thread).
     '''
 
-    # set the MuseWebApp instance this object is connected to
+    # set the TinuvielWebApp instance this object is connected to
     app = None # set in run_server
 
     # keep the terminal quiet (default prints every request)
@@ -384,11 +384,11 @@ class MuseRequestHandler(BaseHTTPRequestHandler):
             # send static helper files needed by the web page
             self.send_static(url.path[len('/static/'):])
         elif url.path == '/api/state':
-            # send full state of the MuseWebApp instance
+            # send full state of the TinuvielWebApp instance
             self.send_json(self.app.snapshot())
         elif url.path == '/api/events':
             # open a continuous stream
-            # (this is used to send the MuseWebApp state every fixed time interval
+            # (this is used to send the TinuvielWebApp state every fixed time interval
             # and/or every time the state changes)
             self.send_events()
         elif url.path == '/api/connect':
@@ -505,7 +505,7 @@ class MuseRequestHandler(BaseHTTPRequestHandler):
         new piece once in a while; the browser side is configured to not wait
         for the response to finish, but to act on every new piece it recieves
         (flagged by newlines).
-        In this case: write a 'data: <MuseWebApp state>' message on every change,
+        In this case: write a 'data: <TinuvielWebApp state>' message on every change,
         and at least once per second.
         The track list is only included when it changed, to keep messages small.
         '''
@@ -566,12 +566,12 @@ def create_server(host, port, auto_start=8765, auto_tries=100):
         try: port = int(port)
         except ValueError: raise ValueError(f'Invalid port {port!r}: must be a number or "auto".')
         if not 0 <= port <= 65535: raise ValueError(f'Invalid port {port}: must be between 0 and 65535.')
-        return ThreadingHTTPServer((host, port), MuseRequestHandler)
+        return ThreadingHTTPServer((host, port), TinuvielRequestHandler)
 
     # case of automatic port
     for candidate in range(auto_start, auto_start + auto_tries):
         try:
-            return ThreadingHTTPServer((host, candidate), MuseRequestHandler)
+            return ThreadingHTTPServer((host, candidate), TinuvielRequestHandler)
         except OSError as exc:
             # if it's an unrelated error, still raise it
             if exc.errno != errno.EADDRINUSE: raise
@@ -593,18 +593,18 @@ def get_remote_url(host, port):
 
 def get_lock_path():
     '''
-    Path of the file that makes sure only one Muse web server runs at a time.
+    Path of the file that makes sure only one Tinuviel web server runs at a time.
     Preferably in the user's runtime directory (which is cleared on reboot),
     otherwise in the temporary directory (with the user id in the name,
     since that one is shared between users).
     '''
     directory = os.environ.get('XDG_RUNTIME_DIR') or tempfile.gettempdir()
-    return os.path.join(directory, f'muse-web-{os.getuid()}.lock')
+    return os.path.join(directory, f'tinuviel-web-{os.getuid()}.lock')
 
 
 def claim_single_instance():
     '''
-    Try to become the only running Muse web server.
+    Try to become the only running Tinuviel web server.
     Returns:
     - (lock_file, None) if this process is now the only instance;
       keep lock_file open for as long as the server runs.
@@ -657,14 +657,14 @@ def has_display():
 def run_server(host='localhost', port=8765, open_browser=True, library_path=None):
     '''
     Start the web interface and block until Ctrl+C.
-    If Muse is already running, open its page in the browser instead.
+    If Tinuviel is already running, open its page in the browser instead.
     Input arguments:
     - host: 'localhost' (this device only), 'all' (also other devices
       on the local network), or an explicit address.
     - port: port number, or 'auto' to pick the first free one from 8765 upwards.
     - open_browser: whether to open the page in the default browser.
     - library_path: JSON file with the library of saved songs
-      (default: database/database.json in the Muse directory).
+      (default: database/database.json in the Tinuviel directory).
     '''
 
     # only one instance at a time: if another one is running,
@@ -672,10 +672,10 @@ def run_server(host='localhost', port=8765, open_browser=True, library_path=None
     lock_file, running_port = claim_single_instance()
     if lock_file is None:
         if running_port is None:
-            print('Muse seems to be running already, but its address could not be found.')
+            print('Tinuviel seems to be running already, but its address could not be found.')
             return
         url = f'http://localhost:{running_port}'
-        print(f'Muse is already running, at {url}')
+        print(f'Tinuviel is already running, at {url}')
         if open_browser and has_display():
             # note: not in a thread like below, since this process exits right away;
             #       the browser itself is started as an independent process.
@@ -704,7 +704,7 @@ def _run_server(lock_file, host='localhost', port=8765, open_browser=True, libra
     except OSError as exc:
         if exc.errno != errno.EADDRINUSE: raise
         if port == 'auto': print(f'ERROR: {exc.strerror}')
-        else: print(f'ERROR: port {port} is already in use (is Muse already running?).'
+        else: print(f'ERROR: port {port} is already in use (is Tinuviel already running?).'
                     + ' Choose another one with --port, or use --port auto.')
         return
     server.daemon_threads = True # don't wait for open event streams on exit
@@ -712,13 +712,13 @@ def _run_server(lock_file, host='localhost', port=8765, open_browser=True, libra
     write_instance_port(lock_file, port) # so a second start can find this one
 
     # initialize the player etc.
-    app = MuseWebApp(library_path=library_path or DEFAULT_LIBRARY)
-    MuseRequestHandler.app = app
+    app = TinuvielWebApp(library_path=library_path or DEFAULT_LIBRARY)
+    TinuvielRequestHandler.app = app
     app.remote_url = get_remote_url(host, port)
     local_url = f'http://localhost:{port}'
 
     # print where to connect
-    print('=== Muse web interface ===')
+    print('=== Tinuviel web interface ===')
     print(f'Open {local_url} in a browser.')
     if app.remote_url is not None:
         print(f'From other devices on your network: {app.remote_url}')

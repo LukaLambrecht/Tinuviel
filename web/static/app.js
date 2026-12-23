@@ -1,4 +1,4 @@
-// Muse web interface
+// Tinuviel web interface
 //
 // Notes:
 // - The browser window keeps no state of its own; the full state
@@ -56,7 +56,7 @@ async function post(path, body = {}) {
     });
     if (!response.ok) toast('Command failed');
   } catch (err) {
-    toast('Could not reach Muse');
+    toast('Could not reach Tinuviel');
   }
 }
 
@@ -113,7 +113,7 @@ function render(state) {
     playing ? 'Playing' :
     state.fetching ? 'Fetching recommendations…' :
     'Search for a song to start';
-  document.title = track ? `${track.title} · Muse` : 'Muse';
+  document.title = track ? `${track.title} · Tinuviel` : 'Tinuviel';
 
   // artwork and blurred background, only updated when the track changes
   const artId = track ? track.ytid : null;
@@ -227,7 +227,7 @@ async function runSearch(query) {
       results.append(makeItem(result, () => openResultMenu(result)));
     }
   } catch (err) {
-    hint.textContent = 'Could not reach Muse.';
+    hint.textContent = 'Could not reach Tinuviel.';
     results.replaceChildren(hint);
   }
 }
@@ -270,7 +270,7 @@ async function resultAction(action) {
     });
     toast(response.ok ? QUEUE_MESSAGES[action] : 'Could not add to the queue');
   } catch (err) {
-    toast('Could not reach Muse');
+    toast('Could not reach Tinuviel');
   }
 }
 
@@ -317,7 +317,7 @@ async function openLibrary() {
   try {
     library = await (await fetch('/api/library')).json();
   } catch (err) {
-    showLibraryHint('Could not reach Muse.');
+    showLibraryHint('Could not reach Tinuviel.');
     return;
   }
   // keep the previous tag if it still exists
@@ -426,7 +426,7 @@ async function openSave() {
   try {
     info = await (await fetch(`/api/library/song?ytid=${encodeURIComponent(saveYtid)}`)).json();
   } catch (err) {
-    $('save-status').textContent = 'Could not reach Muse.';
+    $('save-status').textContent = 'Could not reach Tinuviel.';
     return;
   }
   saveOriginal = info.in_library ? info.tags : null;
@@ -516,7 +516,7 @@ async function removeSong() {
     closeSave();
     toast('Removed from library');
   } catch (err) {
-    toast('Could not reach Muse');
+    toast('Could not reach Tinuviel');
   }
 }
 
@@ -538,7 +538,7 @@ async function submitSave() {
     closeSave();
     toast(data.result === 'added' ? 'Added to library' : 'Library updated');
   } catch (err) {
-    toast('Could not reach Muse');
+    toast('Could not reach Tinuviel');
     $('save-submit').disabled = false;
   }
 }
@@ -606,8 +606,8 @@ document.addEventListener('keydown', (e) => {
 // One tab per browser
 // ------------------------------------------------------------------ //
 
-// When Muse is started again while it is already running (e.g. by tapping
-// the desktop icon again), it opens a new tab. That new tab tells older Muse
+// When Tinuviel is started again while it is already running (e.g. by tapping
+// the desktop icon again), it opens a new tab. That new tab tells older Tinuviel
 // tabs in the same browser to close, so only one remains.
 // Notes:
 // - BroadcastChannel lets tabs of the same site in the same browser talk to
@@ -617,7 +617,7 @@ document.addEventListener('keydown', (e) => {
 //   tab simply stays open, which is harmless.
 function setupSingleTab() {
   try {
-    const channel = new BroadcastChannel('muse-tabs');
+    const channel = new BroadcastChannel('tinuviel-tabs');
     channel.onmessage = (message) => { if (message.data === 'new-tab') window.close(); };
     channel.postMessage('new-tab'); // not received by this tab itself
   } catch (err) { /* very old browser, ignore */ }

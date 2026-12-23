@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
 
-# Create a clickable Muse icon, on the desktop and in the application menu.
+# Create a clickable Tinuviel icon, on the desktop and in the application menu.
 # Clicking it starts the web interface for all devices on the local network,
-# i.e. the same as running: ./muse.sh -m web --host all
+# i.e. the same as running: ./tinuviel.sh -m web --host all
 # This opens a terminal window (showing the address and QR code)
-# and the web page; close the terminal window to stop Muse.
+# and the web page; close the terminal window to stop Tinuviel.
 #
 # Usage (run once, as the user who will click the icon; works over ssh too):
 #   ./install-launcher.sh           create the icon
 #   ./install-launcher.sh --remove  remove it again
 #
 # Note: the icon refers to this directory by its absolute path,
-#       so rerun this script if you move the Muse directory.
+#       so rerun this script if you move the Tinuviel directory.
 
 set -euo pipefail
 
 # work from the directory of this script, wherever it is called from
 cd "$(dirname "$(readlink -f "$0")")"
-MUSE_DIR="$PWD"
+TINUVIEL_DIR="$PWD"
 
 # where launchers go: the application menu, and the desktop (if there is one)
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
-NAME=muse.desktop
+NAME=tinuviel.desktop
 
 # optionally remove the launchers
 if [[ "${1:-}" == "--remove" ]]; then
     rm -f "${APPS_DIR:?}/$NAME" "${DESKTOP_DIR:?}/$NAME"
-    echo "Removed the Muse launcher."
+    echo "Removed the Tinuviel launcher."
     exit 0
 fi
 
@@ -36,22 +36,22 @@ mkdir -p "$APPS_DIR"
 cat > "$APPS_DIR/$NAME" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Muse
+Name=Tinuviel
 Comment=Music player (web interface)
-Exec="$MUSE_DIR/muse.sh" --mode web --host all
-Icon=$MUSE_DIR/web/static/icon.png
+Exec="$TINUVIEL_DIR/tinuviel.sh" --mode web --host all
+Icon=$TINUVIEL_DIR/web/static/icon.png
 Terminal=true
 Categories=AudioVideo;Audio;Player;
 EOF
 chmod +x "$APPS_DIR/$NAME"
-echo "Added Muse to the application menu."
+echo "Added Tinuviel to the application menu."
 
 # also put a copy on the desktop
 # (xdg-user-dir returns the home directory itself if no desktop is configured)
 if [[ -d "$DESKTOP_DIR" && "$DESKTOP_DIR" != "$HOME" ]]; then
     cp "$APPS_DIR/$NAME" "$DESKTOP_DIR/$NAME"
     chmod +x "$DESKTOP_DIR/$NAME"
-    echo "Added a Muse icon to the desktop ($DESKTOP_DIR)."
+    echo "Added a Tinuviel icon to the desktop ($DESKTOP_DIR)."
     # mark it as trusted, so it can be clicked right away
     # (some desktops, e.g. Ubuntu's GNOME, otherwise show it greyed out
     #  until "Allow Launching" is selected in its right-click menu).
@@ -63,5 +63,5 @@ if [[ -d "$DESKTOP_DIR" && "$DESKTOP_DIR" != "$HOME" ]]; then
         echo "if it appears greyed out, right-click it and select \"Allow Launching\"."
     fi
 else
-    echo "No desktop directory found; Muse is only in the application menu."
+    echo "No desktop directory found; Tinuviel is only in the application menu."
 fi
