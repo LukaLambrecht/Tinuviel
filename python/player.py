@@ -32,7 +32,11 @@ class Player(object):
         """
 
         # define default options and update with provided ones
-        options = dict(video=False, ytdl=True, ytdl_format="bestaudio/best",
+        # (format: prefer youtube's HLS (m3u8) audio streams,
+        # since its direct audio-only files are refused since recently;
+        # might change again in the future.)
+        options = dict(video=False, ytdl=True,
+                       ytdl_format="bestaudio[protocol^=m3u8]/bestaudio/best",
                        script_opts=f"ytdl_hook-ytdl_path={YTDL_WRAPPER}")
         options.update(mpv_options)
 
